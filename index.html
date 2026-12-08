@@ -38,8 +38,8 @@ for(let k=0;k<23000;k++){let x=noise(k*7)*w,y=noise(k*7+1)*h,r=.5+noise(k*7+2)*2
 if(underground){for(let k=0;k<42;k++){let x=noise(k*13+321)*w,y=noise(k*13+322)*h;g.strokeStyle='#251b1288';g.lineWidth=2+noise(k*13+323)*5;g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+35,y+30,x-20,y+80,x+20,y+145);g.stroke();g.strokeStyle='#9b775145';g.lineWidth=1;g.stroke()}
 }else{for(let k=0;k<620;k++){let x=noise(k*11+5)*w,y=noise(k*11+6)*h;if(Math.hypot(x-50*S,y-32*S)<65)continue;let r=noise(k*11+7);if(r<.22){ellipse(g,x+2,y+3,8,5,'#1f281d77',r);ellipse(g,x,y,7,4,'#888778',r);ellipse(g,x-2,y-1,4,2,'#aaa58b',r)}else if(r<.42){let a=noise(k*11+8)*6.28;ellipse(g,x,y,12,5,'#79704b',a);g.save();g.translate(x,y);g.rotate(a);g.strokeStyle='#b0a078';g.lineWidth=.7;g.beginPath();g.moveTo(-11,0);g.lineTo(11,0);g.stroke();g.restore()}else{g.strokeStyle=['#74894c','#8a9a5f','#384a2c'][k%3];g.lineWidth=1.7;for(let j=-2;j<=2;j++){g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+j*3,y-7,x+j*5,y-12-noise(k*11+j+70)*12);g.stroke()}}}}
 return layer}
-let surfaceLayer=null;
-function nestLayer(){if(terrainCache&&terrainRevision===rev)return terrainCache;let layer=makeTerrain(true),g=layer.getContext('2d');
+let surfaceLayer=null,soilLayer=null;
+function nestLayer(){if(terrainCache&&terrainRevision===rev)return terrainCache;if(!soilLayer)soilLayer=makeTerrain(true);let layer=terrainCache||document.createElement('canvas');layer.width=W*S;layer.height=H*S;let g=layer.getContext('2d');g.drawImage(soilLayer,0,0);
 function tunnel(width,color){g.lineWidth=width;g.lineCap='round';g.lineJoin='round';g.strokeStyle=color;g.beginPath();for(let i=0;i<N;i++){if(grid[i]!==1)continue;let [x,y]=center(i);g.moveTo(x,y);g.lineTo(x+.1,y);for(let n of [i+1,i+W])if(n<N&&grid[n]===1&&(n!==i+1||i%W<W-1)){let [a,b]=center(n);g.moveTo(x,y);g.lineTo(a,b)}}g.stroke()}
 tunnel(29,'#251a14');tunnel(25,'#7b5638');tunnel(20,'#bc9366');tunnel(15,'#c5a175');for(let i=0;i<N;i++){if(grid[i]!==1)continue;let [x,y]=center(i);for(let j=0;j<4;j++)ellipse(g,x+(noise(i*19+j*2)-.5)*15,y+(noise(i*19+j*2+1)-.5)*15,1.2,.65,j%2?'#8e6a4555':'#edc79566')}
 terrainCache=layer;terrainRevision=rev;return layer}
